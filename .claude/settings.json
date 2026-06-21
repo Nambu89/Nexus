@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Bash(ls:*)", "Bash(cat:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(grep:*)", "Bash(rg:*)", "Bash(find:*)", "Bash(wc:*)",
+      "Bash(git status:*)", "Bash(git log:*)", "Bash(git diff:*)", "Bash(git show:*)", "Bash(git branch:*)", "Bash(git add:*)", "Bash(git commit:*)", "Bash(git pull:*)", "Bash(git fetch:*)", "Bash(git push:*)", "Bash(git init:*)", "Bash(git remote:*)",
+      "Bash(python:*)", "Bash(python3:*)", "Bash(pip:*)", "Bash(pytest:*)", "Bash(ruff:*)", "Bash(mypy:*)",
+      "Bash(docker:*)", "Bash(docker-compose:*)", "Bash(nmap:*)", "Bash(nexus:*)"
+    ],
+    "deny": [
+      "Read(./.env)", "Read(./.env.*)", "Read(./**/.env)", "Read(./**/.env.*)",
+      "Read(./**/secrets/**)", "Read(./**/*.pem)", "Read(./**/*.key)", "Read(./**/id_rsa)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [ { "type": "command", "command": "python .claude/hooks/bash_gate.py" } ] },
+      { "matcher": "Write|Edit|MultiEdit|NotebookEdit", "hooks": [ { "type": "command", "command": "python .claude/hooks/block_read_gate.py" } ] },
+      { "matcher": "Write|Edit|MultiEdit", "hooks": [ { "type": "command", "command": "python .claude/hooks/workflow_guard.py" } ] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Write|Edit|MultiEdit", "hooks": [ { "type": "command", "command": "python .claude/hooks/quality_check.py" } ] },
+      { "matcher": "Write|Edit|MultiEdit", "hooks": [ { "type": "command", "command": "python .claude/hooks/spec_validator.py" } ] }
+    ]
+  },
+  "extraKnownMarketplaces": {
+    "ponytail": { "source": { "source": "github", "repo": "Nambu89/ponytail" } }
+  },
+  "enabledPlugins": {
+    "ponytail@ponytail": true
+  }
+}
