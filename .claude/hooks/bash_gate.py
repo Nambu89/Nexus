@@ -28,7 +28,7 @@ SAFE_COMMANDS = {
     "cd", "mkdir", "touch", "cp", "mv", "tree", "which", "where", "type",
     "git", "python", "python3", "py", "pip", "pip3", "pytest", "ruff",
     "mypy", "docker", "docker-compose", "nmap", "nexus", "node", "npx",
-    "test", "true", "false", "env", "export", "sort", "uniq", "diff",
+    "test", "true", "false", "sort", "uniq", "diff",
 }
 
 SAFE_GIT_SUBCOMMANDS = {
