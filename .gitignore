@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+*.egg-info/
+dist/
+build/
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+.env.local
+
+# Bases de datos locales
+*.db
+*.sqlite
+*.sqlite3
+findings.db
+
+# Informes generados
+reports/
+reports/output/
+reports/*.pdf
+reports/*.html
+reports/*.md
+
+# Cachés
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Node (si aplica en futuro)
+node_modules/
+
+# Claude dev system
+.claude/.readonly
+.claude/settings.local.json
+
+# Archivos temporales del lab
+lab/data/
+lab/logs/
