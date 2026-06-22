@@ -1,3 +1,7 @@
 [2026-06-21] Task 1 iniciada — sistema dev multiagéntico (.claude/) para Nexus.
   Spec: docs/superpowers/specs/2026-06-21-nexus-dev-multiagent-system-design.md
   Plan: docs/superpowers/plans/2026-06-21-nexus-dev-multiagent-system.md
+[2026-06-22] Task 1 completada — sistema dev multiagéntico operativo.
+  .claude/: 11 agentes, 17 comandos, 7 skills, 5 hooks Python. Blackboard sembrado (8 ADRs).
+  settings.json + ponytail habilitado. Suite: 326 passed (23 hooks + tests existentes).
+  PM = único interfaz humano. Entrada: /pm.

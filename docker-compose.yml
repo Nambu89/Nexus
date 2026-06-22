@@ -1,0 +1,77 @@
+# =============================================================================
+# Nexus - lab de targets deliberadamente vulnerables
+# =============================================================================
+# Red Docker "nexus_lab" con internal: true — los contenedores NO tienen
+# salida a internet entre ellos. Cada contenedor publica su puerto SOLO en
+# 127.0.0.1 del host (binding explícito), así sólo tu máquina puede tocarlos.
+#
+# IMPORTANTE: este lab es para aprendizaje personal. No apuntar estas
+# herramientas contra sistemas en producción ni contra sistemas ajenos.
+# =============================================================================
+
+networks:
+    nexus_lab:
+        driver: bridge
+        # NOTA: quitamos `internal: true` porque en Docker Desktop Windows
+        # (backend WSL2) interfiere con el port publishing al host — los
+        # bindings 127.0.0.1:XXXX se aplicaban silenciosamente en vacío.
+        #
+        # La frontera de seguridad real de este lab son los bindings a
+        # 127.0.0.1 (nadie externo alcanza los targets) y el uso en
+        # localhost. Los contenedores tendrán salida a internet, lo cual es
+        # necesario además para que algunas imágenes (p. ej. Juice Shop)
+        # arranquen correctamente.
+
+services:
+
+    juice-shop:
+        image: bkimminich/juice-shop:latest
+        container_name: nexus-juice-shop
+        restart: unless-stopped
+        networks:
+            - nexus_lab
+        ports:
+            - "127.0.0.1:3000:3000"
+        healthcheck:
+            test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000"]
+            interval: 30s
+            timeout: 5s
+            retries: 3
+            start_period: 20s
+
+    dvwa:
+        image: vulnerables/web-dvwa:latest
+        container_name: nexus-dvwa
+        restart: unless-stopped
+        networks:
+            - nexus_lab
+        ports:
+            - "127.0.0.1:8081:80"
+        environment:
+            # DVWA viene con MySQL embebido; no necesita config extra.
+            - DOCKER=1
+
+    webgoat:
+        # goatandwolf incluye WebGoat (vuln app) + WebWolf (helper).
+        image: webgoat/goatandwolf:latest
+        container_name: nexus-webgoat
+        restart: unless-stopped
+        networks:
+            - nexus_lab
+        ports:
+            - "127.0.0.1:8082:8080"  # WebGoat
+            - "127.0.0.1:9090:9090"  # WebWolf (cuidado, colisiona con DVNA 9090)
+        environment:
+            - TZ=Europe/Madrid
+
+    dvna:
+        # Damn Vulnerable Node Application. Usamos el puerto 9091 aquí para
+        # evitar colisión con WebWolf (ver webgoat arriba). Actualiza el .env
+        # a NEXUS_DVNA_URL=http://127.0.0.1:9091 si descomentas este servicio.
+        image: appsecco/dvna:sqlite
+        container_name: nexus-dvna
+        restart: unless-stopped
+        networks:
+            - nexus_lab
+        ports:
+            - "127.0.0.1:9091:9090"

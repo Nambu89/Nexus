@@ -1,0 +1,95 @@
+{
+  "target": "http://127.0.0.1:3000",
+  "timestamp": "2026-04-21T21:56:50.979170+00:00",
+  "total_findings": 2,
+  "by_severity": {
+    "high": 1,
+    "medium": 1
+  },
+  "cases": [
+    {
+      "case": "Login bypass (POST /rest/user/login)",
+      "url": "http://127.0.0.1:3000/rest/user/login",
+      "method": "POST",
+      "body": {
+        "email": "test@test.com",
+        "password": "test"
+      },
+      "expected": "boolean-based en 'email' (' OR 1=1--) y/o error-based. Ground truth conocido: Juice Shop permite bypass de auth.",
+      "count": 1,
+      "findings": [
+        {
+          "id": "c57ea79f-257a-41da-9b9a-c14167f60402",
+          "tool": "sqli_probe",
+          "category": "web",
+          "severity": "high",
+          "cvss": null,
+          "title": "SQL Injection boolean-based en parámetro 'email'",
+          "description": "El parámetro 'email' (body) del target http://127.0.0.1:3000/rest/user/login responde de forma distinta a un par de payloads lógicamente opuestos (TRUE vs FALSE), indicando que la DB evalúa la condición inyectada. Inyección confirmada sin necesidad de ver errores.",
+          "evidence": "Payload TRUE:  ' OR 1=1--  → length=799\nPayload FALSE: ' OR 1=2-- → length=26\nBaseline:      length=26",
+          "target": "http://127.0.0.1:3000/rest/user/login",
+          "owasp_ref": [
+            "A03:2021"
+          ],
+          "remediation": "Usar prepared statements o queries parametrizadas. Nunca concatenar input del usuario a SQL. Aplicar input validation (allow-list) y principio de mínimo privilegio al usuario de DB.",
+          "timestamp": "2026-04-21T21:56:49.602238+00:00",
+          "raw_output": {
+            "technique": "boolean-based",
+            "param": "email",
+            "location": "body",
+            "payload_true": "' OR 1=1--",
+            "payload_false": "' OR 1=2--",
+            "baseline_length": 26,
+            "true_length": 799,
+            "false_length": 26
+          }
+        }
+      ],
+      "persist_error": null
+    },
+    {
+      "case": "Product search (GET /rest/products/search)",
+      "url": "http://127.0.0.1:3000/rest/products/search?q=apple",
+      "method": "GET",
+      "body": null,
+      "expected": "error-based en 'q' (SQLite lanza 'SQLITE_ERROR: unrecognized token' con una comilla) y probablemente boolean-based.",
+      "count": 1,
+      "findings": [
+        {
+          "id": "b497f9f8-f697-4f44-970b-7fed6f0ded1a",
+          "tool": "sqli_probe",
+          "category": "web",
+          "severity": "medium",
+          "cvss": null,
+          "title": "Posible SQL Injection error-based en parámetro 'q'",
+          "description": "El parámetro 'q' (query) del target http://127.0.0.1:3000/rest/products/search?q=apple devuelve un error de motor de DB al enviar una comilla. Puede indicar concatenación directa de input en la query SQL, aunque también podría ser sólo manejo pobre de excepciones.",
+          "evidence": "Payload: ';\nPatrón de error detectado: SQLITE_ERROR\nBody snippet: <html>\n  <head>\n    <meta charset='utf-8'> \n    <title>Error: SQLITE_ERROR: near &quot;;&quot;: syntax error</title>\n    <style>* {\n  margin: 0;\n  padding: 0;\n  outline: 0;\n}\n\nbody {\n  padding: 80px 100px;\n  font: 13px \"Helvetica Neue\", \"Lucida Grande\", \"Arial\";\n  background: #ECE9E9 -webkit-gradient(linear, 0% 0%, 0% 100%, from(#fff), to(#ECE9E9));\n  background: #ECE9E9 -moz-linear-gradient(top, #fff, #ECE9E9);\n  background-repeat: no-repeat;\n  color: #555;\n  -webkit-font-smoothing: antialiased",
+          "target": "http://127.0.0.1:3000/rest/products/search?q=apple",
+          "owasp_ref": [
+            "A03:2021"
+          ],
+          "remediation": "Usar prepared statements o queries parametrizadas. Nunca concatenar input del usuario a SQL. Aplicar input validation (allow-list) y principio de mínimo privilegio al usuario de DB.",
+          "timestamp": "2026-04-21T21:56:50.493763+00:00",
+          "raw_output": {
+            "technique": "error-based",
+            "param": "q",
+            "location": "query",
+            "payload": "';",
+            "matched_pattern": "SQLITE_ERROR"
+          }
+        }
+      ],
+      "persist_error": null
+    },
+    {
+      "case": "Root sin params (control negativo)",
+      "url": "http://127.0.0.1:3000/",
+      "method": "GET",
+      "body": null,
+      "expected": "0 findings — sin query string ni body no hay puntos de inyección, el probe debería devolver lista vacía.",
+      "count": 0,
+      "findings": [],
+      "persist_error": null
+    }
+  ]
+}

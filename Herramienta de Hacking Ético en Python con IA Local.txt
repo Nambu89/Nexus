@@ -1,0 +1,1084 @@
+# Investigación Exhaustiva: Herramienta de Hacking Ético en Python con IA Local
+
+> **Objetivo**: Diseñar la herramienta CLI de pentesting más completa posible, con motor de IA Dolphin-Llama 3-8b, compatible con Android  
+---
+
+## Tabla de Contenidos
+
+1. [Herramientas y Librerías Python por Categoría](#1-herramientas-y-librerías-python-por-categoría)
+2. [Integración con Dolphin-Llama 3-8b](#2-integración-con-dolphin-llama-3-8b)
+3. [Arquitectura del Sistema](#3-arquitectura-del-sistema)
+4. [Frameworks de Referencia](#4-frameworks-de-referencia)
+5. [Generación de Informes Interactivos](#5-generación-de-informes-interactivos)
+
+---
+
+## 1. Herramientas y Librerías Python por Categoría
+
+### 1.1 Escaneo Web
+
+| Herramienta | Versión Actual | Python API | GitHub |
+|---|---|---|---|
+| OWASP ZAP | Activo 2026 | `pip install zaproxy` | [zaproxy/zap-api-python](https://github.com/zaproxy/zap-api-python) |
+| Wapiti | 3.2.10 (Nov 2025) | CLI + Python nativo | [wapiti-scanner/wapiti](https://github.com/wapiti-scanner/wapiti) |
+| w3af | Activo 2025 | Framework Python completo | [andresriancho/w3af](https://github.com/andresriancho/w3af) |
+| XSStrike | 3.1.5 (Mar 2026) | CLI Python | [s0md3v/XSStrike](https://github.com/s0md3v/XSStrike) |
+| Dalfox | 2.12.0 (2025) | Go (CLI integrable) | [hahwul/dalfox](https://github.com/hahwul/dalfox) |
+| Nikto | Activo | Perl (wrapper pykto disponible) | [sullo/nikto](https://github.com/sullo/nikto) |
+
+**OWASP ZAP** — El estándar de la industria para escaneo web automatizado. Su API REST-JSON permite control total desde Python: spidering, escaneo activo/pasivo, autenticación, gestión de alertas. Se instala con `pip install zaproxy` y se controla vía HTTP GET/POST. Tiene definición OpenAPI para generar clientes personalizados.
+
+**Wapiti** — Escáner web Python-nativo con 30+ módulos de ataque (XSS, SQLi, XXE, SSRF, Log4Shell, Spring4Shell). Genera informes en HTML, XML, JSON, CSV y TXT. Soporta suspensión/reanudación de escaneos con sesiones SQLite. Requiere Python 3.12+. Incluido en Kali Linux.
+
+**XSStrike** — Detección de XSS con generación de payloads context-aware, detección y evasión de WAF, crawling, fuzzing y detección de DOM XSS. Múltiples motores de parsing.
+
+**Dalfox** — Aunque escrito en Go, es una herramienta excelente para XSS con detección DOM-based, SQLi, SSTI y open-redirect. En 2025 añadió flags como `--detailed-analysis`, `--fast-scan`, `--context-aware`. Planea integrar IA para detección interactiva de XSS.
+
+### 1.2 Escaneo de Puertos y Redes
+
+| Herramienta | Python API | Instalación | GitHub/Docs |
+|---|---|---|---|
+| python-nmap | Wrapper nativo | `pip install python-nmap` | [PyPI](https://pypi.org/project/python-nmap/) |
+| Scapy | Framework completo | `pip install scapy` | [secdev/scapy](https://github.com/secdev/scapy) |
+| python-masscan | Wrapper | `pip install python-masscan` | [MyKings/python-masscan](https://github.com/MyKings/python-masscan) |
+| Impacket | Librería Python | `pip install impacket` | [fortra/impacket](https://github.com/fortra/impacket) |
+
+**python-nmap** — Wrapper que facilita la manipulación de resultados de nmap. Soporta descubrimiento de hosts (ICMP ping, TCP SYN, ARP), escaneo de puertos (TCP connect, SYN, UDP), soporte async y parsing de scripts nmap. Exporta a JSON.
+
+**Scapy** — El framework definitivo para manipulación de paquetes. Reemplaza el 85% de nmap, hping, arpspoof, arp-sk, arping, tcpdump, wireshark y p0f. Soporta forja/decodificación de paquetes, transmisión, captura. Compatible con protocolos IoT (AMQP, CoAP, DTLS, MQTT, QUIC, RTSP). Python 3.7+, mantenido activamente.
+
+**Impacket** — Esencial para post-explotación y protocolos de red Windows. Soporte completo de SMB1/SMB2/SMB3, NMB, autenticación NTLM/Kerberos. Incluye herramientas como smbclient.py, secretsdump, psexec.
+
+**python-masscan** — Wrapper para el escáner de puertos más rápido. Interfaz PortScanner similar a python-nmap. Para escaneos distribuidos, considera Scantron (framework distribuido nmap/masscan).
+
+### 1.3 Pruebas de APIs (REST y GraphQL)
+
+| Herramienta | Tipo | Instalación | GitHub |
+|---|---|---|---|
+| Schemathesis | Fuzzing REST/GraphQL | `pip install schemathesis` | [schemathesis/schemathesis](https://github.com/schemathesis/schemathesis) |
+| RESTler | Fuzzing stateful | Python 3.12.8 + .NET 8 | [microsoft/restler-fuzzer](https://github.com/microsoft/restler-fuzzer) |
+| Dredd | Validación de specs | npm + hooks Python | [apiaryio/dredd](https://github.com/apiaryio/dredd) |
+| graphql-cop | Auditoría GraphQL | Clone + Python | [dolevf/graphql-cop](https://github.com/dolevf/graphql-cop) |
+| InQL | GraphQL Burp extension | v6.1.0 (Dic 2025) | [doyensec/inql](https://github.com/doyensec/inql) |
+| Arjun | Descubrimiento params | `pip install arjun` | [s0md3v/Arjun](https://github.com/s0md3v/Arjun) |
+| ParamSpider | Reconocimiento pasivo | Clone + Python | [devanshbatham/ParamSpider](https://github.com/devanshbatham/ParamSpider) |
+
+**Schemathesis** — Testing basado en propiedades para APIs desde schemas OpenAPI/GraphQL. Construido sobre Hypothesis, genera miles de test cases automáticamente. Fuzzing semántico, testing stateful (requests secuenciales), validación de inputs y compliance de schema. Soporta ASGI/WSGI nativamente.
+
+**RESTler (Microsoft)** — Fuzzing stateful para APIs REST. Infiere dependencias productor-consumidor desde OpenAPI specs. Aprende dinámicamente de las respuestas. En 2025 integró LLMs para generación de valores de parámetros y dependencias a nivel de recursos.
+
+**graphql-cop** — Auditoría de seguridad específica para GraphQL: detección de alias overloading, batch queries, CSRF, leaks de información (tracing/debug), field duplication. Soporta headers custom, proxy (incluido Tor) y wordlists.
+
+**InQL v6.1.0** (Dic 2025) — Extensión de Burp Suite para GraphQL con brute-forcer de schemas, fingerprinting de motores, generación automática de variables, visualización de schemas con GraphiQL/Voyager.
+
+### 1.4 Pruebas de Inyección (SQL, XSS, CSRF, SSRF, SSTI)
+
+| Herramienta | Tipo | Python | GitHub |
+|---|---|---|---|
+| SQLMap | SQL Injection | `pip install sqlmap` | [sqlmapproject/sqlmap](https://github.com/sqlmapproject/sqlmap) |
+| NoSQLMap | NoSQL Injection | Python nativo | [codingo/NoSQLMap](https://github.com/codingo/NoSQLMap) |
+| commix | OS Command Injection | Python 2.6/2.7/3.x | [commixproject/commix](https://github.com/commixproject/commix) |
+| ssrfmap | SSRF | Clone + Python | [swisskyrepo/SSRFmap](https://github.com/swisskyrepo/SSRFmap) |
+| tplmap | SSTI | Clone + Python | [epinna/tplmap](https://github.com/epinna/tplmap) |
+
+**SQLMap** — El estándar para SQL injection. 6 técnicas de inyección (boolean-based blind, time-based blind, error-based, UNION query, stacked queries, out-of-band). Soporta MySQL, PostgreSQL, Oracle, MSSQL, SQLite y muchos más. Tiene servidor REST-JSON para integración programática y scripts tamper para evasión de WAF.
+
+**commix** — Detección y explotación automática de inyección de comandos OS. Múltiples técnicas (classic, blind, time-based, out-of-band). Se integra con Metasploit, Burp Suite y SQLMap.
+
+**ssrfmap** — Fuzzing y explotación automática de SSRF. Acepta archivos de request de Burp, múltiples módulos (portscan, readfiles, redis), bypass de WAF con niveles de encoding ajustables, soporte reverse shell.
+
+**tplmap** — Detección y explotación de Server-Side Template Injection. Soporta Jinja2, Tornado, PHP, Ruby, Java. Técnicas de sandbox escape.
+
+### 1.5 Análisis de Vulnerabilidades Cloud
+
+| Herramienta | Clouds | Instalación | GitHub |
+|---|---|---|---|
+| ScoutSuite | AWS, Azure, GCP | `pip install scoutsuite` | [nccgroup/ScoutSuite](https://github.com/nccgroup/ScoutSuite) |
+| Prowler | AWS, Azure, GCP, K8s | `pip install prowler` | [prowler-cloud/prowler](https://github.com/prowler-cloud/prowler) |
+| Checkov | Multi-IaC | `pip install checkov` | [bridgecrewio/checkov](https://github.com/bridgecrewio/checkov) |
+| KICS | Multi-IaC | Docker/binario | [Checkmarx/kics](https://github.com/Checkmarx/kics) |
+| Cloud Custodian | AWS (principal) | `pip install c7n` | [cloud-custodian/cloud-custodian](https://github.com/cloud-custodian/cloud-custodian) |
+| Steampipe | Multi-cloud (153 plugins) | Binario + plugins | [steampipe.io](https://steampipe.io) |
+| PACU | AWS (ofensivo) | Python 3.7+ | [RhinoSecurityLabs/pacu](https://github.com/RhinoSecurityLabs/pacu) |
+
+**Prowler** — La herramienta cloud más completa en 2025-2026. Multi-cloud (AWS, Azure, GCP, Kubernetes). Incluye Autonomous Fixer para remediación guiada, MCP Server para integración con IA, Lighthouse AI security assistant. Cumplimiento: CIS, NIST 800, PCI-DSS, GDPR, HIPAA, SOC2, NIS2. Soporte para AWS European Sovereign Cloud.
+
+**ScoutSuite** — Auditoría multi-cloud automatizada por NCC Group. Recolecta configuraciones y las analiza offline. Genera informes web interactivos. FreeMium con reglas extendidas.
+
+**Checkov** — Análisis graph-based con 1000+ políticas built-in. Soporta Terraform, CloudFormation, Kubernetes, Dockerfile, ARM Templates. Ideal para shift-left security en CI/CD.
+
+**PACU** — Framework ofensivo específico para AWS. 35+ módulos para reconocimiento, escalada de privilegios, persistencia, exfiltración de datos y manipulación de logs. Base de datos SQLite para gestión de datos de ataque.
+
+**Steampipe v2.3.6** (Feb 2026) — Consulta recursos cloud con SQL. 153 plugins. Integración MCP Server (Abr 2025) para queries en lenguaje natural.
+
+### 1.6 Pruebas de Aplicaciones Móviles
+
+| Herramienta | Versión | Plataformas | GitHub |
+|---|---|---|---|
+| MobSF | v4.4.6 (Mar 2026) | Android, iOS, Windows | [MobSF/Mobile-Security-Framework-MobSF](https://github.com/MobSF/Mobile-Security-Framework-MobSF) |
+| Frida | 17.5.0 (Nov 2025) | Multi-plataforma | [frida.re](https://frida.re) |
+| Objection | v1.12.4 (Mar 2026) | iOS, Android | [sensepost/objection](https://github.com/sensepost/objection) |
+| Androguard | Feb 2025 | Android | [androguard/androguard](https://github.com/androguard/androguard) |
+
+**MobSF v4.4.6** — Framework todo-en-uno para seguridad móvil. Análisis estático (APK, IPA, APPX) y dinámico (testing interactivo, tráfico de red, datos runtime). REST APIs y CLI para integración DevSecOps.
+
+**Frida 17.5.0** — Instrumentación dinámica para inspección/modificación en runtime. Soporta Windows, macOS, Linux, iOS, Android, QNX, watchOS, tvOS, FreeBSD. Se instala con `pip install frida`. Bindings Python completos.
+
+**Objection v1.12.4** — Exploración runtime de apps móviles via Frida. REPL interactivo. Bypass de SSL pinning, dumping de keychain, operaciones de memoria, manipulación del heap. Funciona en dispositivos con y sin jailbreak/root.
+
+**Androguard** — Descompilación de APK, análisis de vulnerabilidades, detección de secrets hardcodeados y APIs inseguras. Python 3.9-3.13.
+
+### 1.7 Análisis de Código Estático
+
+| Herramienta | Enfoque | Instalación | GitHub |
+|---|---|---|---|
+| Bandit | Python security | `pip install bandit` | [PyCQA/bandit](https://github.com/PyCQA/bandit) |
+| Semgrep | Multi-lenguaje (30+) | `pip install semgrep` | [semgrep/semgrep](https://github.com/semgrep/semgrep) |
+| SonarQube | Multi-lenguaje (35+) | Server + API | [sonarsource.com](https://www.sonarsource.com/products/sonarqube/) |
+| Safety | Dependencias Python | `pip install safety` | [pyupio/safety](https://github.com/pyupio/safety) |
+| pip-audit | Dependencias Python | `pip install pip-audit` | [pypa/pip-audit](https://github.com/pypa/pip-audit) |
+
+**Bandit** — Encuentra problemas de seguridad comunes en Python: eval/exec inseguros, crypto débil, passwords hardcodeados, archivos temp inseguros, uso de pickle. Análisis basado en AST. Alternativa más rápida: Ruff incluye reglas Bandit nativas (10-100x más rápido).
+
+**Semgrep** (2025) — Rendimiento 3x mejor con soporte multicore, soporte nativo Windows. SAST + SCA + detección de secrets. 18,000+ organizaciones, 1 millón de desarrolladores. En 2026: detección potenciada por IA + análisis estático determinístico, OWASP Top 10 + lógica de negocio (IDOR, broken auth).
+
+**Safety CLI v3+** — Detecta vulnerabilidades conocidas y paquetes maliciosos. 500,000+ paquetes maliciosos detectados en 2024 (156% de incremento).
+
+**pip-audit** (Dic 2025) — Audita entornos Python y archivos requirements. Soporta servicios de vulnerabilidades PyPI y OSV. Genera SBOMs (CycloneDX, SPDX). Auto-fix con `pip-audit --fix`.
+
+### 1.8 Exfiltración de Datos y Pruebas de DLP
+
+Para testing de DLP (Data Loss Prevention), no existe una herramienta única estándar. Se construye combinando:
+
+- **Scapy** para crear canales encubiertos (DNS tunneling, ICMP tunneling)
+- **Impacket** para exfiltración via protocolos SMB/NTLM
+- **Requests + urllib3** para pruebas HTTP/HTTPS de exfiltración
+- **dnslib** para DNS exfiltration testing
+- **python-steganography** para esteganografía en imágenes
+- **PyDNS/dnspython** para tunneling DNS
+
+La estrategia es crear módulos custom que simulen técnicas de exfiltración conocidas (DNS tunneling, HTTP POST a servidores externos, esteganografía, canales encubiertos en protocolos permitidos) y verificar si los controles DLP los detectan.
+
+### 1.9 Pruebas de Saturación/Stress
+
+| Herramienta | Tipo | Lenguaje | GitHub |
+|---|---|---|---|
+| Locust | Load testing | Python nativo | [locust.io](https://locust.io/) |
+| Slowloris | DDoS (low-bandwidth) | Python | Múltiples implementaciones |
+| HULK | HTTP flood | Python | Implementaciones en GitHub |
+| GoldenEye | HTTP DDoS | Python | Basado en HULK |
+
+**Locust** — 27.5K estrellas en GitHub (Feb 2026). Event-driven (70% menos recursos que JMeter). Escenarios de test escritos en Python puro (loops, condicionales, librerías). Integración nativa con OpenTelemetry en 2025. Compatible con generación de scripts via IA.
+
+**Slowloris** — Envía headers HTTP en chunks pequeños lentamente, agotando conexiones del servidor con bajo ancho de banda.
+
+**HULK** — Golpea el pool de recursos directos del servidor con tráfico único y ofuscado para bypass de cache.
+
+**Nota importante**: Estas herramientas de DDoS son SOLO para testing autorizado. Su uso no autorizado es ilegal.
+
+### 1.10 OSINT y Reconocimiento
+
+| Herramienta | Tipo | Python API | GitHub |
+|---|---|---|---|
+| Shodan | Motor de búsqueda IoT | `pip install shodan` | [achillean/shodan-python](https://github.com/achillean/shodan-python) |
+| theHarvester | Recolección de emails/subdominios | Python 3.12+ | [laramies/theHarvester](https://github.com/laramies/theHarvester) |
+| SpiderFoot | OSINT automatizado | Python 3 (200+ módulos) | [smicallef/spiderfoot](https://github.com/smicallef/spiderfoot) |
+| Recon-ng | Framework de reconocimiento | Python nativo | [lanmaster53/recon-ng](https://github.com/lanmaster53/recon-ng) |
+| Censys | Motor de búsqueda | `pip install censys-platform` | [censys/censys-python](https://github.com/censys/censys-python) |
+| Amass | Enumeración de subdominios | Go (CLI integrable) | [owasp-amass/amass](https://github.com/owasp-amass/amass) |
+| Subfinder | Subdominios pasivo | Go (CLI integrable) | [projectdiscovery/subfinder](https://github.com/projectdiscovery/subfinder) |
+
+**Shodan Python API** — `search()`, `search_cursor()`, información de hosts, gestión de API keys. Documentación en [shodan.readthedocs.io](https://shodan.readthedocs.io).
+
+**theHarvester** — Recolección pasiva de emails, subdominios, nombres. Fuentes: Anubis, Baidu, Bing, Censys, CRT.sh, DuckDuckGo, GitHub, Hunter.io, IntelX, Shodan, VirusTotal. Capacidad de screenshots activos.
+
+**SpiderFoot** — La herramienta OSINT gratuita más potente. 200+ módulos, la mayoría sin necesidad de API keys. Análisis integrado con mapeo de superficie de ataque.
+
+### 1.11 Cracking y Análisis de Contraseñas
+
+- **Hashcat**: La herramienta más potente de cracking por GPU. No tiene API Python directa, pero se puede controlar via subprocess y parsear outputs.
+- **John the Ripper**: Similar a Hashcat, integrable via subprocess desde Python.
+- **Hydra**: Fuerza bruta de protocolos de red (SSH, FTP, HTTP, SMB, etc.). Integrable via subprocess.
+- **pyhashcat**: Wrapper Python (comunidad), buscar versiones actualizadas en PyPI.
+- **passlib**: Librería Python para hashing de contraseñas (`pip install passlib`).
+- **hashid/hash-identifier**: Identificación de tipos de hash.
+
+### 1.12 Análisis de SSL/TLS
+
+| Herramienta | Tipo | Instalación | GitHub |
+|---|---|---|---|
+| sslyze | Python nativo | `pip install sslyze` | [nabla-c0d3/sslyze](https://github.com/nabla-c0d3/sslyze) |
+| testssl.sh | Bash script | Clone | [testssl.sh](https://github.com/drwetter/testssl.sh) |
+| tlsx | Go (ProjectDiscovery) | Binario | [projectdiscovery/tlsx](https://github.com/projectdiscovery/tlsx) |
+
+**sslyze** — Escaneo rápido de configuración SSL/TLS. Análisis de certificados, cipher suites, testing de vulnerabilidades (Heartbleed, ROBOT, CCS injection), checking de compliance Mozilla. Soporta HTTP, SMTP, XMPP, LDAP, POP, IMAP, RDP, Postgres, FTP. API Python completa documentada, compatible con AWS Lambda. Perfecto para CI/CD.
+
+### 1.13 Escaneo de Contenedores y Docker
+
+| Herramienta | Tipo | Lenguaje | GitHub |
+|---|---|---|---|
+| Trivy | Scanner completo | Go (CLI integrable) | [aquasecurity/trivy](https://github.com/aquasecurity/trivy) |
+| Grype | Vulnerabilidades | Go (CLI integrable) | [anchore/grype](https://github.com/anchore/grype) |
+| Syft | SBOM | Go (CLI integrable) | [anchore/syft](https://github.com/anchore/syft) |
+| Clair | Análisis de imágenes | Go | [quay/clair](https://github.com/quay/clair) |
+| Dockle | Linting imágenes | Go | [goodwithtech/dockle](https://github.com/goodwithtech/dockle) |
+| Falco | Runtime security | C++ (eBPF) | [falcosecurity/falco](https://github.com/falcosecurity/falco) |
+
+**Trivy** — Detecta CVEs, genera SBOMs, analiza licencias, escanea misconfigurations y secrets. Detecta pip, Pipenv, Poetry, .egg-info, wheel, conda. 40% más rápido que Clair en 2025. Detección de amenazas con IA.
+
+**Grype** — 11.5K estrellas, 50M+ descargas. Escanea 20+ ecosistemas de lenguajes. Incluye EPSS scores (probabilidad de explotación a 30 días) y catálogo KEV. Ideal para detección de cambios minuto a minuto en pipelines rápidos.
+
+**Falco** — Seguridad runtime cloud-native basada en eBPF. Monitorización del kernel, integración con Kubernetes. Detecta accesos no autorizados, lecturas de archivos sensibles, conexiones sospechosas. Proyecto graduado de CNCF. 60% de reducción de incidentes en implementaciones 2025.
+
+### 1.14 WiFi y Bluetooth Testing
+
+- **Scapy** para WiFi: Manipulación de frames 802.11, sniffing, inyección de paquetes.
+- **aircrack-ng**: Suite completa de auditoría WiFi. Integrable desde Python via subprocess.
+- **Bettercap**: Framework de ataque de red con soporte WiFi y BLE. Tiene API REST para control desde Python.
+- **BLE (Bluetooth Low Energy)**: Librería `bleak` para escaneo y conexión BLE multiplataforma (`pip install bleak`).
+- **pybluez**: Librería Python para Bluetooth clásico.
+
+### 1.15 Social Engineering Frameworks
+
+| Herramienta | Tipo | GitHub |
+|---|---|---|
+| SET | Framework completo | [trustedsec/social-engineer-toolkit](https://github.com/trustedsec/social-engineer-toolkit) |
+| Gophish | Phishing campaigns | [gophish/gophish](https://github.com/gophish/gophish) |
+| King Phisher | Phishing | [rsmusllp/king-phisher](https://github.com/rsmusllp/king-phisher) |
+
+**SET (Social Engineering Toolkit)** — Framework Python-driven de código abierto por Dave Kennedy (TrustedSec). Integración con Metasploit, herramientas de spear-phishing, templates de ataque web, testing de seguridad de endpoints/email. Pre-instalado en Kali Linux.
+
+**Gophish** — Framework de phishing con API REST para control programático desde Python.
+
+### 1.16 Análisis de Binarios y Reverse Engineering
+
+| Herramienta | Python API | Instalación | GitHub |
+|---|---|---|---|
+| angr | Framework Python completo | `pip install angr` | [angr/angr](https://github.com/angr/angr) |
+| pwntools | Framework Python | `pip install pwntools` | [Gallopsled/pwntools](https://github.com/Gallopsled/pwntools) |
+| Ghidra + Ghidrathon | Python 3 scripting | Plugin Ghidra | [mandiant/Ghidrathon](https://github.com/mandiant/Ghidrathon) |
+| radare2 + r2pipe | `pip install r2pipe` | v1.9.6 (Jun 2025) | [radare/radare2](https://github.com/radareorg/radare2) |
+| Binary Ninja | API Python | v5.2-5.3 (2025) | [api.binary.ninja](https://api.binary.ninja/) |
+
+**angr** — Framework Python 3 para análisis binario completo: disassembly, IR lifting, instrumentación, ejecución simbólica, análisis de control-flow y data-dependency, VSA y decompilación. En 2026: VEX IR lifting para ARM/RISC-V, constraint solving con GPU, integración con LLMs.
+
+**pwntools v4.15.0** (Oct 2025) — Desarrollo de exploits: manejo de IO para sockets/serial/procesos, generación de shellcode, assembly/disassembly multi-arquitectura, primitivas de exploit listas para usar. Python 3.10+.
+
+**Ghidrathon** — Extensión de Mandiant que embebe Python 3 real en Ghidra (reemplazando Jython). Acceso al ecosistema completo de Python (capa, Unicorn, angr).
+
+**r2pipe v1.9.6** — Interfaz pipe para radare2 local/remoto via pipe, TCP o HTTP. Permite scripting Python completo de análisis de binarios.
+
+---
+
+## 2. Integración con Dolphin-Llama 3-8b
+
+### 2.1 El Modelo: Dolphin 3.0 Llama 3.1 8B
+
+**Qué es**: Modelo instruct-tuned de próxima generación diseñado como asistente IA local, con enfoque en libertad sin censura y control del usuario. No tiene las restricciones de modelos comerciales, lo que lo hace ideal para generación de payloads y análisis de seguridad.
+
+**Capacidades clave**:
+- Coding y generación de scripts
+- Matemáticas y razonamiento lógico
+- Function calling agéntico
+- System prompts dirigibles (tú controlas el alignment)
+- Datos locales (sin servidores externos)
+
+**Descarga**:
+- Ollama: `ollama pull dolphin-llama3:8b` — [ollama.com/library/dolphin-llama3](https://ollama.com/library/dolphin-llama3)
+- Hugging Face: [dphn/Dolphin3.0-Llama3.1-8B](https://huggingface.co/dphn/Dolphin3.0-Llama3.1-8B)
+- GGUF (cuantizado): [dphn/Dolphin3.0-Llama3.1-8B-GGUF](https://huggingface.co/dphn/Dolphin3.0-Llama3.1-8B-GGUF)
+
+### 2.2 Opciones de Serving Local
+
+#### Opción A: Ollama (Recomendada)
+
+**Ventajas**: Simplicidad extrema, API REST lista, librería Python oficial.
+
+**Instalación y uso**:
+```bash
+# Instalar Ollama
+curl -fsSL https://ollama.com/install.sh | sh
+
+# Descargar modelo
+ollama pull dolphin-llama3:8b
+
+# Servir (por defecto en localhost:11434)
+ollama serve
+```
+
+**API REST** (endpoint: `http://localhost:11434/api`):
+```python
+import requests
+
+def query_dolphin(prompt: str, system: str = "") -> str:
+    response = requests.post(
+        "http://localhost:11434/api/generate",
+        json={
+            "model": "dolphin-llama3:8b",
+            "prompt": prompt,
+            "system": system,
+            "stream": False
+        }
+    )
+    return response.json()["response"]
+```
+
+**Librería Python oficial**:
+```python
+import ollama
+
+response = ollama.chat(
+    model="dolphin-llama3:8b",
+    messages=[
+        {"role": "system", "content": "Eres un experto en ciberseguridad."},
+        {"role": "user", "content": "Analiza esta vulnerabilidad: CVE-2024-XXXX"}
+    ]
+)
+print(response["message"]["content"])
+```
+
+**Compatible con OpenAI SDK** (apuntar base_url a localhost):
+```python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="http://localhost:11434/v1",
+    api_key="ollama"  # requerido pero no validado
+)
+
+response = client.chat.completions.create(
+    model="dolphin-llama3:8b",
+    messages=[{"role": "user", "content": "Genera un payload XSS..."}]
+)
+```
+
+#### Opción B: llama.cpp (llama-cpp-python)
+
+**Ventajas**: Máximo rendimiento, mínimas dependencias, control total.
+
+**Instalación**:
+```bash
+pip install llama-cpp-python
+# Con CUDA:
+CMAKE_ARGS="-DGGML_CUDA=on" pip install llama-cpp-python
+```
+
+**Uso**:
+```python
+from llama_cpp import Llama
+
+llm = Llama(
+    model_path="./dolphin-3.0-llama-3.1-8b.Q4_K_M.gguf",
+    n_ctx=4096,
+    n_gpu_layers=-1  # todas las capas en GPU
+)
+
+output = llm(
+    "Analiza las siguientes vulnerabilidades encontradas:",
+    max_tokens=2048,
+    temperature=0.7
+)
+print(output["choices"][0]["text"])
+```
+
+**Servidor OpenAI-compatible incluido**:
+```bash
+python -m llama_cpp.server --model dolphin-3.0-llama-3.1-8b.Q4_K_M.gguf
+```
+
+### 2.3 Casos de Uso de IA en Pentesting
+
+#### Análisis Inteligente de Resultados
+
+```python
+def analizar_vulnerabilidades(resultados_scan: dict) -> str:
+    """Envía resultados de escaneo al LLM para análisis."""
+    prompt = f"""Eres un experto en ciberseguridad ofensiva. Analiza los siguientes
+resultados de escaneo y proporciona:
+1. Clasificación de severidad (Crítica/Alta/Media/Baja)
+2. Vectores de ataque posibles
+3. Prioridad de explotación
+4. Recomendaciones de remediación
+
+Resultados del escaneo:
+{json.dumps(resultados_scan, indent=2)}
+"""
+    return query_dolphin(prompt, system="Analista de seguridad experto")
+```
+
+#### Generación Automática de Payloads
+
+```python
+def generar_payload(tipo: str, contexto: str) -> str:
+    """Genera payloads adaptados al contexto."""
+    prompt = f"""Genera un payload de prueba de tipo {tipo} para el siguiente contexto:
+{contexto}
+
+Incluye variantes para evasión de WAF. Solo para testing autorizado.
+Formato: JSON con campos 'payload', 'descripcion', 'evasion_waf'.
+"""
+    return query_dolphin(prompt)
+```
+
+#### Interpretación de CVEs
+
+```python
+def interpretar_cve(cve_id: str, detalles: str) -> str:
+    """Interpreta un CVE y sugiere acciones."""
+    prompt = f"""Para el CVE {cve_id}:
+{detalles}
+
+Explica:
+1. Impacto real en el sistema objetivo
+2. Facilidad de explotación
+3. Si hay exploits públicos conocidos
+4. Pasos de remediación específicos
+"""
+    return query_dolphin(prompt)
+```
+
+### 2.4 Proyectos de Referencia: LLM + Pentesting
+
+- **PentestGPT**: [GreyDGL/PentestGPT](https://github.com/GreyDGL/PentestGPT) — 4,700+ estrellas. Diseño multi-módulo (3 módulos auto-interactivos). 228.6% mejora en completación de tareas vs GPT-3. Publicado en USENIX Security 24.
+- **AI-penetration-testing Toolkit**: [Mr-Infect/AI-penetration-testing](https://github.com/Mr-Infect/AI-penetration-testing)
+- **PwnGPT**: Generación automática de exploits ([paper ACL 2025](https://aclanthology.org/2025.acl-long.562.pdf))
+- **Vuln2Action**: Framework LLM para reproducción de vulnerabilidades
+
+---
+
+## 3. Arquitectura del Sistema
+
+### 3.1 Diseño Modular Propuesto
+
+```
+pentool/
+├── core/
+│   ├── __init__.py
+│   ├── config.py          # Configuración global (YAML/TOML)
+│   ├── database.py        # SQLAlchemy models + engine
+│   ├── ai_engine.py       # Interfaz con Dolphin-Llama
+│   ├── plugin_manager.py  # Sistema de plugins (stevedore/pluggy)
+│   ├── report_engine.py   # Motor de informes HTML
+│   └── logger.py          # Logging estructurado
+├── modules/
+│   ├── __init__.py
+│   ├── web_scanner/       # ZAP, Wapiti, XSStrike
+│   ├── network_scanner/   # nmap, scapy, masscan
+│   ├── api_tester/        # Schemathesis, GraphQL-Cop
+│   ├── cloud_auditor/     # Prowler, ScoutSuite, PACU
+│   ├── mobile_tester/     # MobSF, Frida, Objection
+│   ├── code_analyzer/     # Bandit, Semgrep
+│   ├── injection_tester/  # SQLMap, commix, ssrfmap
+│   ├── osint_recon/       # Shodan, theHarvester, SpiderFoot
+│   ├── stress_tester/     # Locust
+│   ├── ssl_analyzer/      # sslyze
+│   ├── container_scanner/ # Trivy, Grype
+│   ├── password_cracker/  # hashcat, hydra wrappers
+│   ├── wifi_bluetooth/    # Scapy WiFi, bleak BLE
+│   ├── social_eng/        # SET, Gophish
+│   ├── binary_analyzer/   # angr, pwntools, r2pipe
+│   └── dlp_tester/        # Módulos custom de exfiltración
+├── plugins/               # Plugins externos (entry points)
+├── templates/             # Jinja2 templates para informes
+├── static/                # CSS, JS, Chart.js, D3.js
+├── cli.py                 # CLI principal (Typer + Rich)
+├── pyproject.toml
+└── README.md
+```
+
+### 3.2 Sistema de Plugins
+
+**Recomendación**: Usar **stevedore** (de OpenStack) + entry points de setuptools.
+
+```python
+# En cada plugin: setup.cfg o pyproject.toml
+[options.entry_points]
+pentool.modules =
+    my_custom_scanner = my_plugin.scanner:MyScanner
+
+# En plugin_manager.py
+from stevedore import ExtensionManager
+
+class PluginManager:
+    def __init__(self):
+        self.mgr = ExtensionManager(
+            namespace='pentool.modules',
+            invoke_on_load=False
+        )
+    
+    def list_plugins(self) -> list:
+        return [ext.name for ext in self.mgr]
+    
+    def run_plugin(self, name: str, target: str, **kwargs):
+        ext = self.mgr[name]
+        return ext.plugin(target, **kwargs)
+```
+
+**Interfaz base para módulos**:
+```python
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+
+@dataclass
+class ScanResult:
+    module: str
+    target: str
+    findings: list
+    severity: str
+    raw_data: dict
+    timestamp: str
+
+class BaseModule(ABC):
+    """Todos los módulos deben heredar de esta clase."""
+    
+    @abstractmethod
+    def scan(self, target: str, **options) -> ScanResult:
+        """Ejecuta el escaneo y devuelve resultados."""
+        pass
+    
+    @abstractmethod
+    def get_name(self) -> str:
+        pass
+    
+    @abstractmethod
+    def get_description(self) -> str:
+        pass
+    
+    def ai_analyze(self, results: ScanResult) -> str:
+        """Análisis con IA (opcional, usa el motor central)."""
+        from core.ai_engine import analyze
+        return analyze(results)
+```
+
+### 3.3 CLI con Typer + Rich
+
+```python
+import typer
+from rich.console import Console
+from rich.table import Table
+from rich.progress import Progress
+
+app = typer.Typer(
+    name="pentool",
+    help="Herramienta de hacking ético con IA",
+    rich_markup_mode="rich"
+)
+console = Console()
+
+@app.command()
+def scan(
+    target: str = typer.Argument(..., help="Objetivo del escaneo"),
+    module: str = typer.Option("all", "--module", "-m", help="Módulo específico"),
+    ai_analysis: bool = typer.Option(True, "--ai/--no-ai", help="Análisis con IA"),
+    report: bool = typer.Option(True, "--report/--no-report", help="Generar informe HTML"),
+    output: str = typer.Option("./reports", "--output", "-o", help="Directorio de salida")
+):
+    """Ejecuta un escaneo contra el objetivo especificado."""
+    with Progress() as progress:
+        task = progress.add_task("[cyan]Escaneando...", total=100)
+        # ... lógica de escaneo
+```
+
+### 3.4 Compatibilidad con Android
+
+#### Termux (Plataforma principal)
+
+**Estado**: La opción más viable. Instalar desde F-Droid (NO Google Play, está desactualizado).
+
+**Qué funciona en Termux**:
+- Python 3.x completo con pip
+- Nmap completamente funcional
+- Metasploit (2300+ exploits, 1200+ módulos auxiliares — requiere dispositivos potentes)
+- La mayoría de librerías Python (requests, scapy, etc.)
+- Sin root para la mayoría de herramientas
+
+**Limitaciones**:
+- Restricciones de seguridad de Android para algunos exploits
+- Frameworks pesados (Metasploit) necesitan dispositivos de gama alta
+- Scapy con raw sockets puede requerir root
+
+**Ollama en Android**:
+- Disponible en repositorios de Termux desde Abril 2025
+- Requisitos mínimos: 2GB RAM (4GB+ recomendado)
+- Usar modelos 1B-3B máximo según RAM del dispositivo (Llama 3.2 1B funciona bien)
+- Soporte GPU/NPU aún en progreso, inferencia por CPU principalmente
+- Alternativa: OllamaServer (app Android sin Termux)
+
+**Estrategia para el proyecto**:
+```python
+# Detección de plataforma en el arranque
+import platform
+import shutil
+
+def detect_environment():
+    """Detecta si estamos en Android/Termux."""
+    is_android = "ANDROID_ROOT" in os.environ or "TERMUX_VERSION" in os.environ
+    
+    available_tools = {
+        "nmap": shutil.which("nmap") is not None,
+        "metasploit": shutil.which("msfconsole") is not None,
+        "ollama": shutil.which("ollama") is not None,
+    }
+    
+    if is_android:
+        # Ajustar configuración para Android
+        config.max_threads = 4  # Limitar threads
+        config.ai_model = "dolphin-llama3:1b"  # Modelo más ligero
+    
+    return {"platform": "android" if is_android else "desktop", "tools": available_tools}
+```
+
+#### Otras opciones Android
+
+- **UserLAnd**: Entorno Linux completo via PRoot, sin root. Open-source. Requiere conocimiento de Linux.
+- **Andronix**: Interfaz amigable, soporta Ubuntu, Debian, Kali, Arch, Manjaro, Fedora. Sin root.
+- **Pydroid 3**: Limitado. Restricciones de almacenamiento (Android 11+ scoped storage), no soporta multiprocessing/sockets/curses. Solo para scripts simples.
+
+### 3.5 Base de Datos
+
+**Recomendación**: SQLAlchemy ORM + SQLite (portable) con opción PostgreSQL (producción).
+
+```python
+from sqlalchemy import create_engine, Column, String, JSON, DateTime, Integer, Float
+from sqlalchemy.orm import declarative_base, Session
+from datetime import datetime
+
+Base = declarative_base()
+
+class ScanRecord(Base):
+    __tablename__ = "scans"
+    id = Column(Integer, primary_key=True)
+    target = Column(String, nullable=False)
+    module = Column(String, nullable=False)
+    started_at = Column(DateTime, default=datetime.utcnow)
+    finished_at = Column(DateTime)
+    status = Column(String)  # running, completed, failed
+    findings_count = Column(Integer, default=0)
+    raw_results = Column(JSON)
+    ai_analysis = Column(String)
+
+class Finding(Base):
+    __tablename__ = "findings"
+    id = Column(Integer, primary_key=True)
+    scan_id = Column(Integer)
+    title = Column(String)
+    severity = Column(String)  # critical, high, medium, low, info
+    cvss_score = Column(Float)
+    description = Column(String)
+    evidence = Column(JSON)
+    remediation = Column(String)
+    cwe_id = Column(String)
+    cve_id = Column(String)
+
+# Portable: SQLite para desarrollo/Android
+engine = create_engine("sqlite:///pentool.db")
+# Producción: PostgreSQL
+# engine = create_engine("postgresql://user:pass@localhost/pentool")
+```
+
+**TinyDB** como alternativa ultra-ligera para Android:
+```python
+from tinydb import TinyDB, Query
+db = TinyDB("pentool_results.json")
+scans = db.table("scans")
+```
+
+### 3.6 Motor de Informes HTML Interactivos
+
+Ver sección 5 para detalles completos.
+
+---
+
+## 4. Frameworks de Referencia
+
+### 4.1 Metasploit (via pymetasploit3)
+
+- **Librería**: [pymetasploit3](https://pypi.org/project/pymetasploit3/) — v1.0.6
+- **GitHub**: [DanMcInerney/pymetasploit3](https://github.com/DanMcInerney/pymetasploit3)
+
+**Setup del servidor RPC**:
+```bash
+# Via msfconsole
+load msgrpc Pass=tu_password
+
+# Via msfrpcd (daemon)
+msfrpcd -P tu_password
+```
+
+**Uso desde Python**:
+```python
+from pymetasploit3.msfrpc import MsfRpcClient
+
+client = MsfRpcClient('tu_password')
+
+# Listar exploits
+exploits = client.modules.exploits
+
+# Ejecutar un módulo
+exploit = client.modules.use('exploit', 'multi/handler')
+exploit['PAYLOAD'] = 'linux/x64/meterpreter/reverse_tcp'
+exploit['LHOST'] = '0.0.0.0'
+exploit['LPORT'] = 4444
+exploit.execute()
+
+# Gestión de sesiones
+sessions = client.sessions.list
+```
+
+**Funcionalidades**: Autenticación, consolas/shells, gestión de módulos (exploits/auxiliaries), control de plugins, manejo de sesiones Meterpreter.
+
+### 4.2 Burp Suite API
+
+- **API REST**: Interfaz REST/JSON para Burp Suite
+- **Python library**: [python-burp-rest-api](https://github.com/anandtiwarics/python-burp-rest-api) / [PyPI: burpsuite](https://pypi.org/project/burpsuite/)
+- **Extensiones Python**: Via Jython (Java platform). PyBurp en [BApp Store](https://portswigger.net/bappstore).
+
+**2025**: Soporte async Python 3, Montoya API mejorada. Versión 2025.10.1.
+
+### 4.3 Nuclei Templates
+
+- **Motor**: [projectdiscovery/nuclei](https://github.com/projectdiscovery/nuclei)
+- **Python wrapper**: [PyNuclei](https://pypi.org/project/PyNuclei/) — `pip3 install PyNuclei`
+- **Templates**: YAML-based, comunidad curada. Actualización Nov 2025: 197 templates nuevos, 83 CVEs cubiertos, 19 CISA KEVs activos.
+
+```python
+from PyNuclei import Nuclei
+
+scanner = Nuclei(
+    target=["https://ejemplo.com"],
+    templates=["cves/", "vulnerabilities/"],
+    rate_limit=150
+)
+results = scanner.scan()
+```
+
+### 4.4 OpenVAS/GVM
+
+- **Librería oficial**: [python-gvm](https://greenbone.github.io/python-gvm/) — Python 3.9+
+- **CLI tools**: [gvm-tools](https://github.com/greenbone/gvm-tools)
+- **Protocolo**: GMP (Greenbone Management Protocol) — XML stateless via puerto 9390
+
+```python
+from gvm.connections import UnixSocketConnection
+from gvm.protocols.gmp import Gmp
+
+connection = UnixSocketConnection(path='/run/gvmd/gvmd.sock')
+with Gmp(connection=connection) as gmp:
+    gmp.authenticate('admin', 'password')
+    
+    # Crear objetivo
+    target_id = gmp.create_target(
+        name="Mi Objetivo",
+        hosts=["192.168.1.0/24"]
+    )
+    
+    # Crear y ejecutar tarea
+    task_id = gmp.create_task(
+        name="Escaneo Red Local",
+        config_id="...",
+        target_id=target_id,
+        scanner_id="..."
+    )
+    gmp.start_task(task_id)
+```
+
+### 4.5 MITRE Caldera
+
+- **GitHub**: [mitre/caldera](https://github.com/mitre/caldera)
+- **Python client**: [pyCaldera](https://github.com/ajpc500/pyCaldera)
+- **Plugin IA**: [mitre/mcp](https://github.com/mitre/mcp) — Plugin LLM para crear abilities con RAG
+- **Docs**: [caldera.readthedocs.io](https://caldera.readthedocs.io/en/latest/Plugin-library.html)
+
+Plataforma automatizada de emulación de adversarios sobre MITRE ATT&CK. Servidor C2 async, sistema de plugins (Git submodules), API REST + interfaz web. CVE-2025-27364 parcheado en v5.1.0+.
+
+### 4.6 Plataformas de Gestión de Vulnerabilidades
+
+**Faraday v5.19.0** (Ene 2026):
+- [GitHub](https://github.com/infobyte/faraday) — 6.2K estrellas
+- Orquesta 150+ herramientas de seguridad
+- Normaliza y deduplica hallazgos
+- Ediciones: Community (GPL-3.0), Enrichment, CART, OPS
+
+**Reconmap** (2025):
+- [GitHub](https://github.com/reconmap/reconmap)
+- Gestión end-to-end de engagements
+- Automatización de comandos, parsing de output, resúmenes con IA
+- Generación de informes (Word, Markdown, LaTeX)
+
+**Dradis**:
+- [dradis.com](https://dradis.com/)
+- Reporting y colaboración, edición CE gratuita (GPLv2)
+
+---
+
+## 5. Generación de Informes Interactivos
+
+### 5.1 Stack Recomendado
+
+La combinación ideal para informes de pentesting interactivos:
+
+```
+Jinja2 (templates) + Plotly.js (charts) + DataTables.js (tablas) + D3.js (grafos de red)
+```
+
+Con ReportLab como backup para exportación PDF.
+
+### 5.2 Jinja2 + HTML/JS
+
+**Seguridad**: Autoescape automático previene XSS. Filtro `|e` para escaping, `|safe` para HTML pre-renderizado.
+
+**Estructura de template**:
+```
+templates/
+├── base.html              # Layout base con Tailwind/Bootstrap
+├── report.html            # Informe principal
+├── partials/
+│   ├── summary.html       # Resumen ejecutivo
+│   ├── findings_table.html # Tabla interactiva de hallazgos
+│   ├── severity_chart.html # Gráfico de severidades
+│   ├── network_graph.html  # Grafo de red D3.js
+│   └── timeline.html       # Timeline de descubrimientos
+└── static/
+    ├── chart.js
+    ├── datatables.min.js
+    └── d3.min.js
+```
+
+**Ejemplo de motor de informes**:
+```python
+from jinja2 import Environment, FileSystemLoader
+import json
+
+class ReportEngine:
+    def __init__(self, template_dir="templates"):
+        self.env = Environment(
+            loader=FileSystemLoader(template_dir),
+            autoescape=True
+        )
+    
+    def generate(self, scan_data: dict, output_path: str):
+        template = self.env.get_template("report.html")
+        html = template.render(
+            scan=scan_data,
+            findings=scan_data["findings"],
+            charts_data=json.dumps(self._prepare_charts(scan_data)),
+            generated_at=datetime.now().isoformat()
+        )
+        with open(output_path, "w") as f:
+            f.write(html)
+```
+
+### 5.3 Plotly para Gráficos Interactivos
+
+**Ventajas**: 50+ tipos de gráficos, sin necesidad de JavaScript propio, Dash para dashboards completos.
+
+```python
+import plotly.graph_objects as go
+import plotly.io as pio
+
+def create_severity_chart(findings: list) -> str:
+    """Genera gráfico de severidades como HTML embebible."""
+    severities = {"Critical": 0, "High": 0, "Medium": 0, "Low": 0, "Info": 0}
+    for f in findings:
+        severities[f["severity"]] += 1
+    
+    fig = go.Figure(data=[go.Bar(
+        x=list(severities.keys()),
+        y=list(severities.values()),
+        marker_color=["#dc2626", "#ea580c", "#ca8a04", "#2563eb", "#6b7280"]
+    )])
+    fig.update_layout(title="Distribución de Severidades")
+    
+    return pio.to_html(fig, full_html=False, include_plotlyjs='cdn')
+```
+
+**Dash** para dashboards en tiempo real:
+```python
+from dash import Dash, html, dcc, callback, Output, Input
+
+app = Dash(__name__)
+app.layout = html.Div([
+    dcc.Graph(id="severity-chart"),
+    dcc.Interval(id="interval", interval=5000)  # Actualización cada 5s
+])
+
+@callback(Output("severity-chart", "figure"), Input("interval", "n_intervals"))
+def update_chart(n):
+    # Leer datos actualizados de la DB
+    return create_severity_figure()
+```
+
+### 5.4 DataTables para Tablas Interactivas
+
+Incluir en el template HTML para tablas con búsqueda, ordenación y paginación automáticas:
+
+```html
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+
+<table id="findings-table" class="display">
+    <thead>
+        <tr>
+            <th>Severidad</th>
+            <th>Título</th>
+            <th>CVE</th>
+            <th>CVSS</th>
+            <th>Módulo</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for finding in findings %}
+        <tr>
+            <td>{{ finding.severity }}</td>
+            <td>{{ finding.title }}</td>
+            <td>{{ finding.cve_id or 'N/A' }}</td>
+            <td>{{ finding.cvss_score or 'N/A' }}</td>
+            <td>{{ finding.module }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<script>$('#findings-table').DataTable();</script>
+```
+
+### 5.5 D3.js para Grafos de Red
+
+Ideal para visualizar topología de red, relaciones entre hosts y servicios descubiertos.
+
+### 5.6 ReportLab para PDF
+
+```python
+from reportlab.lib.pagesizes import A4
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Table
+from reportlab.lib.styles import getSampleStyleSheet
+
+def generate_pdf(scan_data: dict, output_path: str):
+    doc = SimpleDocTemplate(output_path, pagesize=A4)
+    styles = getSampleStyleSheet()
+    elements = []
+    
+    elements.append(Paragraph("Informe de Pentesting", styles["Title"]))
+    elements.append(Paragraph(f"Objetivo: {scan_data['target']}", styles["Normal"]))
+    
+    # Tabla de hallazgos
+    table_data = [["Severidad", "Título", "CVE", "CVSS"]]
+    for f in scan_data["findings"]:
+        table_data.append([f["severity"], f["title"], f.get("cve_id", "N/A"), str(f.get("cvss_score", "N/A"))])
+    
+    t = Table(table_data)
+    elements.append(t)
+    doc.build(elements)
+```
+
+---
+
+## 6. Resumen de Dependencias Clave
+
+### Dependencias Python Principales
+
+```toml
+[project]
+dependencies = [
+    # CLI
+    "typer>=0.10.0",
+    "rich>=13.0",
+    "rich-click>=1.9",
+    
+    # Base de datos
+    "sqlalchemy>=2.0",
+    
+    # IA
+    "ollama",
+    "openai",  # Compatible con Ollama
+    
+    # Escaneo Web
+    "zaproxy",
+    "requests",
+    "beautifulsoup4",
+    "httpx",
+    
+    # Redes
+    "python-nmap",
+    "scapy",
+    "impacket",
+    
+    # APIs
+    "schemathesis",
+    
+    # OSINT
+    "shodan",
+    "censys-platform",
+    
+    # Código estático
+    "bandit",
+    "semgrep",
+    "safety",
+    "pip-audit",
+    
+    # SSL
+    "sslyze",
+    
+    # Móvil
+    "frida",
+    "androguard",
+    
+    # Binarios
+    "angr",
+    "pwntools",
+    "r2pipe",
+    
+    # Informes
+    "jinja2",
+    "plotly",
+    "reportlab",
+    
+    # Utilidades
+    "pyyaml",
+    "python-dotenv",
+    "aiohttp",
+]
+```
+
+### Herramientas Externas Necesarias (CLI)
+
+```bash
+# Básicas
+apt install nmap masscan nikto
+
+# Nuclei
+go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest
+
+# Subfinder, httpx, amass (ProjectDiscovery)
+go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest
+
+# Trivy
+apt install trivy  # o snap install trivy
+
+# Metasploit
+apt install metasploit-framework
+
+# OpenVAS/GVM
+apt install gvm
+
+# WiFi
+apt install aircrack-ng bettercap
+
+# Cracking
+apt install hashcat john hydra
+```
+
+---
+
+## 7. Tendencias Clave 2025-2026
+
+1. **Integración de IA en herramientas de seguridad**: Semgrep, Prowler, Steampipe, Dalfox y RESTler están incorporando LLMs para análisis inteligente.
+2. **Regulación SBOM obligatoria**: EU Cyber Resilience Act (CRA) y mandatos FDA hacen que la generación de SBOMs sea obligatoria (Syft, Trivy).
+3. **Seguridad de cadena de suministro**: 500K+ paquetes maliciosos detectados en 2024 (156% incremento). Safety y pip-audit son esenciales.
+4. **Runtime security con eBPF**: Falco lidera la monitorización en tiempo real basada en kernel.
+5. **Multi-cloud unificado**: Prowler, ScoutSuite, Steampipe cubren AWS/Azure/GCP desde una sola herramienta.
+6. **Policy-as-Code**: KICS, Cloud Custodian, Steampipe habilitando governance de infraestructura.
+7. **Rendimiento**: Escaneos 3x más rápidos (Semgrep multicore), 40% más rápidos (Trivy vs Clair).
+
+---
+
+> **Nota legal**: Todas las herramientas y técnicas descritas en este documento son exclusivamente para uso en entornos autorizados de testing de seguridad. El uso no autorizado de estas herramientas contra sistemas sin permiso explícito es ilegal.

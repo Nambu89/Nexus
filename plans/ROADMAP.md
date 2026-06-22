@@ -2,17 +2,17 @@
 
 Barra: `█` hecho · `░` pendiente.
 
-## Task 1 — Sistema dev multiagéntico (EN CURSO)
-`████████░░` 
-- [ ] Git init + scaffolding
-- [ ] Blackboard sembrado
-- [ ] Hooks Python (5) + tests
-- [ ] settings.json + ponytail
-- [ ] Agentes (11)
-- [ ] Comandos (~17)
-- [ ] Skills (7)
-- [ ] Meta-docs (.claude/README, AGENT-CONTRACTS, SECRETS)
-- [ ] Verificación E2E + push
+## Task 1 — Sistema dev multiagéntico (COMPLETADA)
+`██████████` 100%
+- [x] Git init + scaffolding
+- [x] Blackboard sembrado
+- [x] Hooks Python (5) + tests
+- [x] settings.json + ponytail
+- [x] Agentes (11)
+- [x] Comandos (~17)
+- [x] Skills (7)
+- [x] Meta-docs (.claude/README, AGENT-CONTRACTS, SECRETS)
+- [x] Verificación E2E + push
 
 ## Task 2 — Producto pentest (PENDIENTE, spec aparte)
 `░░░░░░░░░░`
