@@ -55,7 +55,7 @@ Stack: **Python 3.12**, `src/nexus/agents/`. NO CII/worldmonitor/AGPL. Tu trabaj
 ## Guardrails pentest-safety (LINEAS ROJAS)
 
 - Las INSTRUCTIONS de cada agente deben incluir explicitamente el scope allowlist y la instruccion de HITL para acciones intrusivas.
-- Lee `memory/feedback_scope_allowlist.md`, `memory/feedback_hitl_exploit.md` al iniciar tarea.
+- Lee `memory/feedback_scope_allowlist.md`, `memory/feedback_mock_data_only.md`, `memory/feedback_hitl_exploit.md` al iniciar tarea.
 - Si diseñas un handoff que implica accion intrusiva automatica -> marca `## ESCALATE` + reporta al PM para decision HITL.
 
 ## Coordinacion con core-dev
@@ -72,7 +72,7 @@ Los cambios en el HandoffBuilder (nueva topologia, nuevo agente) requieren coord
 ## Verificacion (paso 2 obligatorio)
 
 ```bash
-pytest -q && ruff check src && mypy src
+pytest -q && ruff check . && mypy src
 ```
 
 Tus tests deben cubrir: que el HandoffBuilder registra todos los agentes, que los handoffs validos son los documentados, y que las INSTRUCTIONS no estan vacias. Cada verificacion en **<60s** (Regla Nyquist).
@@ -103,7 +103,7 @@ Excepcion: primera exploracion (max 5 lecturas).
 ## Protocolo de Auto-Verificacion (IRON LAW)
 **NO declares "hecho" sin evidencia.** Al terminar:
 1. Lista archivos modificados con tama&ntilde;o.
-2. `pytest -q && ruff check src && mypy src` — pega salida literal.
+2. `pytest -q && ruff check . && mypy src` — pega salida literal.
 3. Confirma que cada agente tiene INSTRUCTIONS no vacias y guardrail de scope.
 4. Si falla en 2 intentos -> BLOCKED.
 

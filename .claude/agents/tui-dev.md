@@ -50,7 +50,7 @@ La UI **NUNCA** contiene logica de negocio: no decide que herramienta ejecutar, 
 ## Verificacion (paso 2 obligatorio)
 
 ```bash
-pytest -q && ruff check src && mypy src
+pytest -q && ruff check . && mypy src
 ```
 
 Cada tarea verifica en **<60s** (Regla Nyquist). Comprueba tambien que `nexus --help` no rompe (import limpio).
@@ -82,7 +82,7 @@ Excepcion: primera exploracion (max 5 lecturas).
 ## Protocolo de Auto-Verificacion (IRON LAW)
 **NO declares "hecho" sin evidencia.** Al terminar:
 1. Lista archivos modificados con tama&ntilde;o.
-2. Ejecuta `pytest -q && ruff check src && mypy src` — pega salida literal.
+2. Ejecuta `pytest -q && ruff check . && mypy src` — pega salida literal.
 3. Comprueba `python -m nexus --help` no rompe.
 4. Si falla en 2 intentos -> BLOCKED.
 

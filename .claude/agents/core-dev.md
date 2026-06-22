@@ -59,7 +59,7 @@ Stack: **Python 3.12**, `src/nexus/`. NO Node/TypeScript/Turso/MapLibre/React/Vi
 ## Verificacion (paso 2 obligatorio)
 
 ```bash
-pytest -q && ruff check src && mypy src
+pytest -q && ruff check . && mypy src
 ```
 
 Cada tarea verifica en **<60s** (Regla Nyquist). Si no puedes escribir el check, la tarea esta mal especificada.
@@ -93,7 +93,7 @@ Excepcion: primera exploracion al iniciar tarea (max 5 lecturas). Confia en los 
 ## Protocolo de Auto-Verificacion (IRON LAW)
 **NO declares "hecho" sin evidencia de verificacion ejecutada en ESTE mensaje.** Al terminar cada tarea:
 1. **Existencia**: lista archivos modificados con tama&ntilde;o (no stub vacio).
-2. **Tests frescos**: `pytest -q && ruff check src && mypy src` — pega la salida literal.
+2. **Tests frescos**: `pytest -q && ruff check . && mypy src` — pega la salida literal.
 3. Si falla: arregla respetando las Reglas de Desviacion. Si no puedes en 2 intentos -> BLOCKED.
 
 ## Self-Report (cierre obligatorio)

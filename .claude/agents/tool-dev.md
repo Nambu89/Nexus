@@ -73,7 +73,7 @@ Cada tool nueva debe registrarse en el agente runtime apropiado en `src/nexus/ag
 ## Verificacion (paso 2 obligatorio)
 
 ```bash
-pytest -q && ruff check src && mypy src
+pytest -q && ruff check . && mypy src
 ```
 
 Verifica que la tool: tiene timeout, retorna vacio gracioso, valida allowlist, y esta registrada en su agente. Cada verificacion en **<60s** (Regla Nyquist).
@@ -104,7 +104,7 @@ Excepcion: primera exploracion (max 5 lecturas, incluyendo la lectura de http_pr
 ## Protocolo de Auto-Verificacion (IRON LAW)
 **NO declares "hecho" sin evidencia.** Al terminar:
 1. Lista archivos creados/modificados con tama&ntilde;o.
-2. `pytest -q && ruff check src && mypy src` — pega salida literal.
+2. `pytest -q && ruff check . && mypy src` — pega salida literal.
 3. Confirma que la tool valida el allowlist (grep de `ALLOWED_TARGETS` en `tool.py`).
 4. Si falla en 2 intentos -> BLOCKED.
 
