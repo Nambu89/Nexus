@@ -16,3 +16,8 @@ Vocab: DONE 🟢 · IN_PROGRESS 🟡 · BLOCKED 🔴 · NEEDS_REVIEW 📢
 ## [2026-06-22] [PLAN-CHECKER] [DONE] — Plan offensive-tools: ISSUES_FOUND (2). I-2 (importante): detect_inband=token-in-body → falso positivo por reflexión. PM corrigió con marcador aritmético echo $((6*7))->42 (la reflexión no computa). I-1 test xss escaped reforzado. PASS tras fix.
 ## [2026-06-22] [TOOL-DEV] [DONE] — xss_probe (ACTIVE, 9 tests) + command_injection (EXPLOIT/HITL, 9 tests incl. fix falso-positivo) implementadas vía gateway. Wiring WebAgent (6 tools). HITL e2e validado (no-tty→blocked, confirm→procede). Self-Report: real.
 ## [2026-06-22] [VERIFIER] [DONE] — VERIFIED. D-001..D-006 en código. Suite 382 passed (incl. fix pollution test_api_and_config reload). ruff+mypy clean por tool. Decorator stacks correctos (xss never_require+ACTIVE, cmdi always_require+EXPLOIT). Slice d3cf322..8a60b3f.
+
+## [2026-06-22] [SYSTEM-ARCHITECT] [DONE] — design-doc reporting: docs/design/2026-06-22-reporting-owasp.md (D-001..D-008). Generador determinista OWASP md+html + proof-of-exploit.
+## [2026-06-22] [PLAN-CHECKER] [DONE] — Plan reporting-owasp: PASS (3 warnings menores: anotar tipos, etc.). Constructor Finding + seams monkeypatch verificados contra código real.
+## [2026-06-22] [CORE-DEV] [DONE] — Reporting implementado: generator.py (puro, html.escape anti-XSS), writer .html, tools report_markdown/report_html (sin @guard), nexus report CLI (--audit), ReportAgent cableado. Self-Report: real.
+## [2026-06-22] [VERIFIER] [DONE] — VERIFIED. D-001..D-008 en código. Suite 401 passed (+19 reporting). ruff+mypy(reporting) clean. Generador puro determinista, evidencia HTML escapada (test inyección), report tools sin @guard (lectura DB+fichero local). Slice e833832..502f2f8.
