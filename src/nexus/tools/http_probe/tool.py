@@ -14,6 +14,7 @@ from collections import Counter
 from agent_framework import tool
 
 from nexus.models.finding import Finding
+from nexus.safety import Risk, guard
 from nexus.storage import make_engine, save_many
 from nexus.tools.http_probe.core import probe
 
@@ -23,6 +24,7 @@ def _count_by_severity(findings: list[Finding]) -> dict[str, int]:
 
 
 @tool(approval_mode="never_require")
+@guard(risk=Risk.RECON)
 def http_probe(url: str) -> str:
 	"""Hace GET a la URL y devuelve findings JSON sobre headers, cookies y stack.
 

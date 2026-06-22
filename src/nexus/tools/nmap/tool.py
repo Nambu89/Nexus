@@ -18,6 +18,7 @@ from collections import Counter
 from agent_framework import tool
 
 from nexus.models.finding import Finding
+from nexus.safety import Risk, guard
 from nexus.storage import make_engine, save_many
 from nexus.tools.nmap.core import scan
 
@@ -28,6 +29,7 @@ def _count_by_severity(findings: list[Finding]) -> dict[str, int]:
 
 
 @tool(approval_mode="never_require")
+@guard(risk=Risk.RECON)
 def nmap_quick_scan(target: str) -> str:
 	"""Escanea los top-100 puertos TCP del target y devuelve findings JSON.
 

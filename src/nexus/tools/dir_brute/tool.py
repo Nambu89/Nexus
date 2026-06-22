@@ -14,6 +14,7 @@ from collections import Counter
 from agent_framework import tool
 
 from nexus.models.finding import Finding
+from nexus.safety import Risk, guard
 from nexus.storage import make_engine, save_many
 from nexus.tools.dir_brute.core import brute
 
@@ -23,6 +24,7 @@ def _count_by_severity(findings: list[Finding]) -> dict[str, int]:
 
 
 @tool(approval_mode="never_require")
+@guard(risk=Risk.RECON)
 def dir_brute(url: str) -> str:
 	"""Brute-force de directorios con wordlist embebida (~100 paths).
 

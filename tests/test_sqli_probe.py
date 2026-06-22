@@ -42,6 +42,16 @@ from nexus.tools.sqli_probe import sqli_probe
 tool_module = importlib.import_module("nexus.tools.sqli_probe.tool")
 
 
+@pytest.fixture(autouse=True)
+def _bypass_gateway(monkeypatch):
+	"""Estos tests verifican el PAYLOAD del wrapper @tool, no el gateway de
+	seguridad (cubierto por tests/safety/). Neutralizamos enforce() para que el
+	decorador @guard deje pasar la llamada al target de prueba ("http://t/")."""
+	import nexus.safety.gateway as _gw
+
+	monkeypatch.setattr(_gw, "enforce", lambda **kwargs: None)
+
+
 # =============================================================================
 # payloads.py
 # =============================================================================
