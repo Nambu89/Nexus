@@ -1,5 +1,21 @@
 from pathlib import Path
 
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _restore_config_module():
+    """Restaura nexus.config a defaults limpios tras cada test que lo recarga,
+    para no contaminar CONFIG.scope_allowlist de tests posteriores (el gateway lo lee)."""
+    yield
+    import importlib
+    import os
+
+    import nexus.config
+    for var in ("NEXUS_SCOPE_ALLOWLIST", "NEXUS_AUDIT_PATH", "NEXUS_KILL_SENTINEL"):
+        os.environ.pop(var, None)
+    importlib.reload(nexus.config)
+
 
 def test_public_api():
     from nexus.safety import GuardError, Risk, guard
