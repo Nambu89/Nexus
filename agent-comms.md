@@ -6,3 +6,7 @@ Vocab: DONE 🟢 · IN_PROGRESS 🟡 · BLOCKED 🔴 · NEEDS_REVIEW 📢
 ## [2026-06-21] [PM] [IN_PROGRESS] — Task 1: andamiaje del sistema dev multiagéntico en curso.
 
 ## [2026-06-22] [PM] [DONE] — Task 1 completada: .claude/ poblado (11 agentes, 17 comandos, 7 skills, 5 hooks Python), blackboard sembrado, settings.json + ponytail, git init + remote Nambu89/Nexus. Suite 326 passed (incl. 23 hooks). Self-Report: real.
+
+## [2026-06-22] [PM] [IN_PROGRESS] — Task 2 arrancada (producto pentest). Slice 1 = Safety policy-gateway. Brainstorm aprobado (HITL prompt-CLI solo exploit, scope default-deny, 3-risk).
+## [2026-06-22] [SYSTEM-ARCHITECT] [DONE] — design-doc: docs/design/2026-06-22-safety-policy-gateway.md (## PLANNING COMPLETE, D-001..D-008). PM resolvió 2 open-Q (port semantics, post-redirect).
+## [2026-06-22] [CORE-DEV] [DONE] — Safety gateway implementado: src/nexus/safety/ (policy/killswitch/scope/audit/hitl/gateway + API + config). Módulo gateway.py (no guard.py, colisión de nombre). 35 tests safety verdes, ruff+mypy(safety) clean. 4 tools recableadas (@guard RECON×3, ACTIVE×1). ADR-009 registrado. Self-Report: real.
