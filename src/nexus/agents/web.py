@@ -17,10 +17,12 @@ from agent_framework import Agent
 
 from nexus.config import CONFIG
 from nexus.llm import make_chat_client
+from nexus.tools.command_injection import command_injection
 from nexus.tools.dir_brute import dir_brute
 from nexus.tools.http_probe import http_probe
 from nexus.tools.meta import findings_query
 from nexus.tools.sqli_probe import sqli_probe
+from nexus.tools.xss_probe import xss_probe
 
 
 INSTRUCTIONS = (
@@ -35,8 +37,9 @@ INSTRUCTIONS = (
 	"(login, búsqueda, filtros, IDs en query). Pasa la URL con el query "
 	"string original y/o el body JSON — la tool fuzzea automáticamente "
 	"cada parámetro string. USO SÓLO EN LAB AISLADO.\n"
-	"4. [Fase 2 en progreso] Próximamente: xss_probe, jwt_inspector, "
-	"secret_finder.\n"
+	"4. Usa `xss_probe` para XSS reflejado (mismo fuzz por parámetro). Si "
+	"sospechas inyección de comandos, usa `command_injection` — REQUIERE "
+	"APROBACIÓN HUMANA (HITL) por ser acción intrusiva (EXPLOIT).\n"
 	"5. Haz handoff cuando agotes caminos:\n"
 	"   - `CredsAgent`: si has encontrado un panel de login.\n"
 	"   - `TriageAgent`: si necesitas un re-recon diferente.\n"
@@ -64,6 +67,6 @@ def build_web_agent(model: str | None = None) -> Agent:
 			"sensibles. Recibe control tras detectar HTTP/HTTPS."
 		),
 		instructions=INSTRUCTIONS,
-		tools=[http_probe, dir_brute, sqli_probe, findings_query],
+		tools=[http_probe, dir_brute, sqli_probe, xss_probe, command_injection, findings_query],
 		require_per_service_call_history_persistence=True,
 	)
