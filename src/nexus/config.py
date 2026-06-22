@@ -43,6 +43,19 @@ class Config:
 	# --- Persistencia -----------------------------------------------------
 	db_path: Path = Path(os.getenv("NEXUS_DB_PATH", "./findings.db"))
 
+	# --- Safety policy-gateway (D-003/D-006/D-007) -----------------------
+	# Allowlist de scope (default-deny). CSV de host / CIDR / host:port.
+	scope_allowlist: tuple[str, ...] = tuple(
+		os.getenv(
+			"NEXUS_SCOPE_ALLOWLIST",
+			"127.0.0.1,localhost,127.0.0.1:3000,127.0.0.1:8081,127.0.0.1:8082,127.0.0.1:9091",
+		).split(",")
+	)
+	# Audit trail JSONL append-only.
+	audit_path: Path = Path(os.getenv("NEXUS_AUDIT_PATH", "./audit.log"))
+	# Sentinel del kill-switch (su sola existencia -> deny-all).
+	kill_sentinel: Path = Path(os.getenv("NEXUS_KILL_SENTINEL", ".nexus-kill"))
+
 
 # Instancia singleton que se importa desde el resto del proyecto.
 CONFIG = Config()
