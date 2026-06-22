@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, get_args
 
@@ -15,6 +16,8 @@ from nexus.agents.hello_world import run_hello_world
 from nexus.config import CONFIG
 from nexus.models.finding import Severity, normalize_target
 from nexus.reporting import write_report
+from nexus.reporting.generator import build_html_report, build_markdown_report, read_audit
+from nexus.reporting.writer import write_report_html
 from nexus.storage import (
 	clear as clear_findings,
 	list_all,
@@ -395,6 +398,31 @@ def findings_clear(
 			return
 	count = clear_findings(engine)
 	console.print(f"[green]Eliminados {count} findings.[/]")
+
+
+@app.command()
+def report(
+	audit: bool = typer.Option(
+		False, "--audit", help="Adjunta apéndice del audit-trail (prueba HITL)."
+	),
+	reports_dir: Path = typer.Option(
+		Path("./reports"), "--reports-dir", help="Carpeta destino del reporte."
+	),
+) -> None:
+	"""Genera el reporte OWASP (markdown + HTML) de los findings en la DB."""
+	findings = list_all(make_engine())
+	if not findings:
+		console.print("[yellow]Sin findings en la DB. Nada que reportar.[/yellow]")
+		return
+	audit_entries = read_audit(CONFIG.audit_path) if audit else None
+	now = datetime.now(timezone.utc)
+	md = build_markdown_report(findings, generated_at=now, audit=audit_entries)
+	html_body = build_html_report(findings, generated_at=now, audit=audit_entries)
+	target = findings[0].target
+	md_path = write_report(md, target=target, reports_dir=reports_dir, now=now)
+	html_path = write_report_html(html_body, target=target, reports_dir=reports_dir, now=now)
+	console.print(f"[green]Markdown:[/green] {md_path}")
+	console.print(f"[green]HTML:[/green]     {html_path}")
 
 
 if __name__ == "__main__":
