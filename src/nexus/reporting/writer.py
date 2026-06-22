@@ -92,6 +92,7 @@ def build_report_filename(
 	target: str,
 	*,
 	now: datetime | None = None,
+	ext: str = "md",
 ) -> str:
 	"""Construye el nombre de archivo (sin carpeta) para un reporte.
 
@@ -99,9 +100,10 @@ def build_report_filename(
 		target: URL o host del target — se slugifica.
 		now: si se pasa, se usa como timestamp (útil en tests para
 			determinismo). Si None, se usa `datetime.now(timezone.utc)`.
+		ext: extensión del archivo sin punto (default "md"; usa "html" para HTML).
 
 	Returns:
-		Nombre de archivo con extensión `.md`, sin partes de path.
+		Nombre de archivo con la extensión indicada, sin partes de path.
 
 	Ejemplo:
 		>>> build_report_filename("http://127.0.0.1:3000",
@@ -112,7 +114,7 @@ def build_report_filename(
 		now = datetime.now(timezone.utc)
 	ts = _format_timestamp(now)
 	slug = _slug_target(target)
-	name = f"{ts}-{slug}.md"
+	name = f"{ts}-{slug}.{ext}"
 
 	# Paranoia adicional: si por alguna razón queda un caracter prohibido
 	# (p.ej. un target exótico que se cuele por el slug), lo saneamos aquí
@@ -164,4 +166,21 @@ def write_report(
 	body = markdown if markdown.endswith("\n") else markdown + "\n"
 	path.write_text(body, encoding="utf-8", newline="\n")
 
+	return path.resolve()
+
+
+def write_report_html(
+	html: str,
+	*,
+	target: str,
+	reports_dir: Path | str = Path("./reports"),
+	now: datetime | None = None,
+) -> Path:
+	"""Guarda `html` en `reports_dir/<nombre>.html` (mismo naming Windows-safe)."""
+	reports_dir = Path(reports_dir)
+	reports_dir.mkdir(parents=True, exist_ok=True)
+	filename = build_report_filename(target, now=now, ext="html")
+	path = reports_dir / filename
+	body = html if html.endswith("\n") else html + "\n"
+	path.write_text(body, encoding="utf-8", newline="\n")
 	return path.resolve()

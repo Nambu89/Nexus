@@ -189,3 +189,27 @@ def test_write_report_sobreescribe_si_existe(tmp_path: Path) -> None:
 
 	assert p1 == p2
 	assert p2.read_text(encoding="utf-8").startswith("v2")
+
+
+def test_build_filename_html_ext():
+    from datetime import datetime, timezone
+
+    from nexus.reporting.writer import build_report_filename
+    name = build_report_filename("http://127.0.0.1:3000", now=datetime(2026, 6, 22, 1, 2, 3, tzinfo=timezone.utc), ext="html")
+    assert name.endswith(".html")
+    assert name == "2026-06-22T010203Z-127-0-0-1-3000.html"
+
+
+def test_build_filename_default_md_unchanged():
+    from datetime import datetime, timezone
+
+    from nexus.reporting.writer import build_report_filename
+    name = build_report_filename("http://127.0.0.1:3000", now=datetime(2026, 6, 22, 1, 2, 3, tzinfo=timezone.utc))
+    assert name.endswith(".md")
+
+
+def test_write_report_html(tmp_path):
+    from nexus.reporting.writer import write_report_html
+    p = write_report_html("<html></html>", target="http://127.0.0.1:3000", reports_dir=tmp_path)
+    assert p.suffix == ".html"
+    assert p.read_text(encoding="utf-8").startswith("<html>")
