@@ -19,7 +19,7 @@ Barra: `█` hecho · `░` pendiente.
 - [ ] Modelo de estado PTT (NetworkX DiGraph, patrón graphify)
 - [ ] Roles convergentes (Recon/Scan/Exploit-gated/PostExploit/Reflector)
 - [x] Policy-gateway de seguridad en código (slice 1: allowlist scope post-DNS, HITL para exploit, kill-switch, audit JSONL — `src/nexus/safety/`, ADR-009). Pendiente: arg/command guard para tools EXPLOIT futuras.
-- [ ] Herramientas ofensivas nuevas (xss/ssti/xxe/ssrf/...)
+- [~] Herramientas ofensivas nuevas: xss_probe (ACTIVE) + command_injection (EXPLOIT/HITL) DONE. Pendiente: ssti/xxe/ssrf/jwt/secret-finder/default-creds.
 - [ ] Reporting OWASP + evidencia proof-of-exploit
 - [ ] AI red-teaming (Garak contra el propio LLM)
 - [ ] Evaluación migración LangGraph/LiteLLM `ollama_chat/`

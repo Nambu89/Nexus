@@ -14,3 +14,5 @@ Vocab: DONE 🟢 · IN_PROGRESS 🟡 · BLOCKED 🔴 · NEEDS_REVIEW 📢
 
 ## [2026-06-22] [SYSTEM-ARCHITECT] [DONE] — design-doc slice tools ofensivas: docs/design/2026-06-22-offensive-tools-xss-cmdi.md (D-001..D-006). xss_probe (ACTIVE) + command_injection (EXPLOIT).
 ## [2026-06-22] [PLAN-CHECKER] [DONE] — Plan offensive-tools: ISSUES_FOUND (2). I-2 (importante): detect_inband=token-in-body → falso positivo por reflexión. PM corrigió con marcador aritmético echo $((6*7))->42 (la reflexión no computa). I-1 test xss escaped reforzado. PASS tras fix.
+## [2026-06-22] [TOOL-DEV] [DONE] — xss_probe (ACTIVE, 9 tests) + command_injection (EXPLOIT/HITL, 9 tests incl. fix falso-positivo) implementadas vía gateway. Wiring WebAgent (6 tools). HITL e2e validado (no-tty→blocked, confirm→procede). Self-Report: real.
+## [2026-06-22] [VERIFIER] [DONE] — VERIFIED. D-001..D-006 en código. Suite 382 passed (incl. fix pollution test_api_and_config reload). ruff+mypy clean por tool. Decorator stacks correctos (xss never_require+ACTIVE, cmdi always_require+EXPLOIT). Slice d3cf322..8a60b3f.
