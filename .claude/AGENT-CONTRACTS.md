@@ -114,12 +114,9 @@ Elige la puerta mas ligera que encaje. Gates de calidad/seguridad = **fail-close
 
 Decisiones base ya tomadas (lint de IDs unicos — un ID ADR jamas se repite). El PM es el UNICO que escribe en `plans/DECISIONS.md`. Antes de anadir, corre: `grep -oE "ADR-[0-9]+" plans/DECISIONS.md | sort | uniq -d` (debe estar vacio).
 
-- **ADR-001** — Stack: Python 3.12 + Microsoft Agent Framework + `agent-framework-ollama` + `qwen3:8b`.
-- **ADR-002** — Solo lab Docker en `127.0.0.1`; ningun target de produccion ni usuarios reales.
-- **ADR-003** — HITL obligatorio para exploits/acciones intrusivas (aprobacion humana via PM).
-- **ADR-004** — Persistencia SQLAlchemy Core + SQLite (`findings.db`); schema centralizado en `storage/schema.py`.
+Seed actual: **ADR-001..008** (stack runtime, HandoffBuilder, SQLite, lab aislado, sistema dev, ponytail, gates gsd-core, graphify) — ver `plans/DECISIONS.md` para el historial completo y la plantilla ADR.
 
-Ver `plans/DECISIONS.md` para el historial completo y la plantilla ADR.
+Nota: `D-NN` = decisiones locked del design-doc (namespace distinto de ADR-NNN de `plans/DECISIONS.md`).
 
 ---
 

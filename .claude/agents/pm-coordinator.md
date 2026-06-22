@@ -139,10 +139,10 @@ Las decisiones del usuario marcadas `D-01`, `D-02`... son **no negociables**. An
 Si una D-NN no cabe en el scope actual, devuelve `## PHASE SPLIT RECOMMENDED` en vez de dropearla silenciosamente.
 
 **Seed de ADRs** (registralos en `plans/DECISIONS.md` con lint de IDs únicos — nunca dos ADR con el mismo número):
-- **ADR-001** — Stack: Python 3.12 + Microsoft Agent Framework + `agent-framework-ollama` + `qwen3:8b`.
-- **ADR-002** — Solo lab Docker en `127.0.0.1`; ningún target de producción ni usuarios reales.
-- **ADR-003** — HITL obligatorio para exploits/acciones intrusivas (aprobación humana vía PM).
-- **ADR-004** — Persistencia SQLAlchemy Core + SQLite (`findings.db`); schema centralizado en `storage/schema.py`.
+
+Seed actual: **ADR-001..008** (stack runtime, HandoffBuilder, SQLite, lab aislado, sistema dev, ponytail, gates gsd-core, graphify) — ver `plans/DECISIONS.md` para el historial completo y la plantilla ADR.
+
+Nota: `D-NN` = decisiones locked del design-doc (namespace distinto de ADR-NNN de `plans/DECISIONS.md`).
 
 ---
 

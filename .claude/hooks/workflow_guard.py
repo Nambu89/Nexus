@@ -10,7 +10,7 @@ _PLANS_DIR = _ROOT / "plans"
 
 
 def has_active_plan() -> bool:
-    return _PLANS_DIR.is_dir() and any(_PLANS_DIR.glob("*.md"))
+    return _PLANS_DIR.is_dir() and any(_PLANS_DIR.glob("[0-9]*.md"))
 
 
 def message_for(path: str) -> str:
